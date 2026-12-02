@@ -5,16 +5,20 @@ pages in English (/), Ukrainian (/uk/) and Russian (/ru/).
 
 Set SUPPORT_EMAIL and APP_STORE_URL below, then rebuild and redeploy.
 """
-import html, os, shutil
+import html, importlib.util, os, shutil
 
 SUPPORT_EMAIL = "mayevskydv@gmail.com"   # the address users write to
 APP_STORE_URL = ""                       # the App Store link, once the app is live
 # Where the site sits on its host: "/" on its own domain, "/bridgecon-site/" on GitHub Pages.
 BASE = os.environ.get("SITE_BASE", "/")
-UPDATED = {"en": "27 October 2026", "uk": "27 жовтня 2026", "ru": "27 октября 2026"}
+UPDATED = {"en": "2 December 2026", "uk": "2 грудня 2026", "ru": "2 декабря 2026"}
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "public")
+
+# Terms, refunds and prices (legal.py), loaded by path: `python3 -I` leaves this folder off sys.path.
+_spec = importlib.util.spec_from_file_location("legal", os.path.join(ROOT, "legal.py"))
+legal = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(legal)
 
 LANGS = {"en": ("English", ""), "uk": ("Українська", "uk/"), "ru": ("Русский", "ru/")}
 
@@ -52,7 +56,7 @@ T = {
         ("How do I change the language?", "Tap the gear on the main screen and choose English, Українська or Русский, then close and reopen the app."),
         ("How accurate are the tides?", "They're the astronomical tide from each port's harmonic constants — checked against NOAA to about a minute and a centimetre. Wind, pressure and river flow change the real level. For pilotage and critical under-keel clearance use the official tables and real-time gauges."),
         ("I can't find my port.", "Type the port's name in English or locally, or its UN/LOCODE (for example NL RTM). The app shows the tide stations around it and how far away they are."),
-        ("How do I get a refund?", "Refunds are handled by Apple: reportaproblem.apple.com."),
+        ("How do I get a refund?", "App Store purchases: Apple handles refunds at reportaproblem.apple.com. Android purchases: full refund within 14 days — reply to the Paddle receipt or see the refund policy."),
     ],
     write="Write to support", updated="Last updated", footer="Made for the officer of the watch.",
 ),
@@ -89,7 +93,7 @@ T = {
         ("Як змінити мову?", "Натисніть шестерню на головному екрані, виберіть English, Українська або Русский, тоді закрийте й знову відкрийте програму."),
         ("Наскільки точні припливи?", "Це астрономічний приплив за гармонічними сталими порту — звірено з NOAA з точністю близько хвилини й сантиметра. Вітер, тиск і стік річки змінюють реальний рівень. Для лоцманської проводки й критичного запасу під кілем користуйтеся офіційними таблицями та даними мареографів."),
         ("Не можу знайти свій порт.", "Введіть назву порту англійською чи місцевою мовою або його UN/LOCODE (наприклад NL RTM). Програма покаже припливні станції поруч і відстань до них."),
-        ("Як повернути гроші?", "Повернення обробляє Apple: reportaproblem.apple.com."),
+        ("Як повернути гроші?", "Покупки в App Store: повернення обробляє Apple на reportaproblem.apple.com. Покупки на Android: повне повернення протягом 14 днів — дайте відповідь на квитанцію Paddle або див. політику повернення."),
     ],
     write="Написати в підтримку", updated="Оновлено", footer="Зроблено для вахтового помічника.",
 ),
@@ -126,7 +130,7 @@ T = {
         ("Как сменить язык?", "Нажмите шестерёнку на главном экране, выберите English, Українська или Русский, затем закройте и снова откройте приложение."),
         ("Насколько точны приливы?", "Это астрономический прилив по гармоническим постоянным порта — сверено с NOAA с точностью около минуты и сантиметра. Ветер, давление и сток реки меняют реальный уровень. Для лоцманской проводки и критичного запаса под килем пользуйтесь официальными таблицами и данными мареографов."),
         ("Не могу найти свой порт.", "Введите название порта по-английски или на местном языке либо его UN/LOCODE (например NL RTM). Приложение покажет приливные станции рядом и расстояние до них."),
-        ("Как вернуть деньги?", "Возвраты обрабатывает Apple: reportaproblem.apple.com."),
+        ("Как вернуть деньги?", "Покупки в App Store: возвраты обрабатывает Apple на reportaproblem.apple.com. Покупки на Android: полный возврат в течение 14 дней — ответьте на квитанцию Paddle или см. политику возврата."),
     ],
     write="Написать в поддержку", updated="Обновлено", footer="Сделано для вахтенного помощника.",
 ),
@@ -164,11 +168,13 @@ details{background:var(--card);border:1px solid var(--line);border-radius:16px;p
 summary{cursor:pointer;font-weight:600}details p{color:var(--muted);margin:10px 0 0}
 footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);font-size:14px}
 footer a{color:var(--muted)}
+table.prices{border-collapse:collapse;width:100%;max-width:520px;margin-top:8px}
+table.prices td{padding:7px 0;border-bottom:1px solid var(--line);color:#C9D3DE}table.prices td+td{text-align:right;font-weight:600;color:var(--ink)}
 @media (max-width:560px){h1{font-size:32px}.hero .mark{width:200px;right:-70px}}
 """
 
 def page(lang, path, title, body, desc):
-    t = T[lang]; prefix = LANGS[lang][1]; depth = "../" if prefix else ""
+    t = T[lang]; g = legal.L[lang]; prefix = LANGS[lang][1]; depth = "../" if prefix else ""
     langs = " ".join(
         f'<a class="{"on" if l == lang else ""}" href="{"../" if prefix else ""}{LANGS[l][1]}{path}" hreflang="{l}">{LANGS[l][0]}</a>'
         for l in LANGS)
@@ -182,11 +188,11 @@ def page(lang, path, title, body, desc):
 </head><body>
 <header><div class="wrap"><nav>
 <a class="brand" href="{BASE}{prefix}"><img src="{BASE}img/icon-256.png" alt="">Bridge Con</a>
-<a href="{BASE}{prefix}support">{t["nav_support"]}</a><a href="{BASE}{prefix}privacy">{t["nav_privacy"]}</a>
+<a href="{BASE}{prefix}support">{t["nav_support"]}</a><a href="{BASE}{prefix}privacy">{t["nav_privacy"]}</a><a href="{BASE}{prefix}terms">{g["nav_terms"]}</a><a href="{BASE}{prefix}refund">{g["nav_refund"]}</a>
 <span class="langs">{langs}</span>
 </nav></div></header>
 {body}
-<footer><div class="wrap">© 2026 Bridge Con · {t["footer"]} · <a href="{BASE}{prefix}privacy">{t["nav_privacy"]}</a> · <a href="{BASE}{prefix}support">{t["nav_support"]}</a></div></footer>
+<footer><div class="wrap">© 2026 Bridge Con · {t["footer"]} · <a href="{BASE}{prefix}privacy">{t["nav_privacy"]}</a> · <a href="{BASE}{prefix}terms">{g["nav_terms"]}</a> · <a href="{BASE}{prefix}refund">{g["nav_refund"]}</a> · <a href="{BASE}{prefix}support">{t["nav_support"]}</a></div></footer>
 </body></html>
 """
 
@@ -202,19 +208,41 @@ def home(lang):
 <p class="lead">{html.escape(t["lead"])}</p>{store}
 </div></section>
 <main><div class="wrap"><div class="grid">{cards}</div>
-<p class="note">{html.escape(t["pricing"])}</p><p class="note">{html.escape(t["disclaimer"])}</p></div></main>"""
+<p class="note">{html.escape(t["pricing"])}</p>{prices(lang)}<p class="note">{html.escape(t["disclaimer"])}</p></div></main>"""
     return page(lang, "", f"Bridge Con — {t['tagline']}", body, t["lead"])
 
 def privacy(lang):
     t = T[lang]
     secs = ""
-    for i, (h, p) in enumerate(t["privacy"]):
-        tail = f'<a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a>' if i == len(t["privacy"]) - 1 else ""
+    items = t["privacy"][:-1] + legal.L[lang]["privacy_extra"] + t["privacy"][-1:]
+    for i, (h, p) in enumerate(items):
+        tail = f'<a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a>' if i == len(items) - 1 else ""
         secs += f"<h3>{html.escape(h)}</h3><p>{html.escape(p)}{tail}</p>"
     body = f"""<main><div class="wrap"><section class="text">
 <h2>{t["privacy_title"]}</h2><p class="note">{t["updated"]}: {UPDATED[lang]}</p>{secs}
 </section></div></main>"""
     return page(lang, "privacy", f"{t['privacy_title']} — Bridge Con", body, t["privacy"][0][1])
+
+def prices(lang):
+    g = legal.L[lang]
+    rows = "".join(f"<tr><td>{html.escape(n)}</td><td>${p}</td></tr>" for n, p in legal.PRODUCTS)
+    return (f'<h3 style="margin-top:30px">{g["prices_title"]}</h3><table class="prices">{rows}</table>'
+            f'<p class="note">{html.escape(g["prices_note"])}</p>')
+
+def legal_page(lang, path, title_key, sections_key):
+    g = legal.L[lang]; t = T[lang]
+    secs = ""
+    for i, (h, p) in enumerate(g[sections_key]):
+        tail = f'<a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a>' if i == len(g[sections_key]) - 1 else ""
+        secs += f"<h3>{html.escape(h)}</h3><p>{html.escape(p)}{tail}</p>"
+    extra = prices(lang) if path == "terms" else ""
+    body = f"""<main><div class="wrap"><section class="text">
+<h2>{g[title_key]}</h2><p class="note">{t["updated"]}: {UPDATED[lang]}</p>{secs}{extra}
+</section></div></main>"""
+    return page(lang, path, f"{g[title_key]} — Bridge Con", body, g[sections_key][0][1])
+
+def terms(lang): return legal_page(lang, "terms", "terms_title", "terms")
+def refund(lang): return legal_page(lang, "refund", "refund_title", "refund")
 
 def support(lang):
     t = T[lang]
@@ -233,6 +261,7 @@ if __name__ == "__main__":
     for lang, (_, prefix) in LANGS.items():
         d = os.path.join(OUT, prefix)
         os.makedirs(d, exist_ok=True)
-        for name, fn in (("index.html", home), ("privacy.html", privacy), ("support.html", support)):
+        for name, fn in (("index.html", home), ("privacy.html", privacy), ("support.html", support),
+                         ("terms.html", terms), ("refund.html", refund)):
             open(os.path.join(d, name), "w", encoding="utf-8").write(fn(lang))
     print("built", sum(len(f) for _, _, f in os.walk(OUT)), "files into public/")
