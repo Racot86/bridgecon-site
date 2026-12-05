@@ -13,7 +13,10 @@
   .buy .note{color:var(--muted);font-size:14px;margin:14px 0 0}
   .buy .state{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:12px 0}
   .buy .err{border-color:#d0646455;color:#f0b4b4}
-  #checkout{min-height:120px}
+  /* RevenueCat's checkout fills its target and scrolls inside it, so the target needs a height. */
+  #checkout{height:calc(100dvh - 110px);min-height:560px}
+  #checkout:empty{height:auto;min-height:0}
+  #checkout>.rcb-ui-container{height:100%;border-radius:14px}
   .buy .btn{margin-top:14px;border:0;font:inherit;font-weight:700;cursor:pointer}
   [hidden]{display:none!important}
 </style>
@@ -86,9 +89,12 @@
     $("title").textContent = prod.title || prod.displayName || "Bridge Con";
     if (price && price.formattedPrice) $("price").textContent = price.formattedPrice;
     $("state").hidden = true;
+    // RevenueCat's checkout shows the product and price itself.
+    $("title").hidden = true; $("price").hidden = true;
     return rc.purchase({ rcPackage: pkg, htmlTarget: $("checkout"), selectedLocale: lang, skipSuccessPage: true })
       .then(function () {
         $("checkout").innerHTML = "";
+        $("title").hidden = false; $("price").hidden = false;
         say(t.done);
         $("back").hidden = false;
         // Closes the sheet and brings the app back; the button is there if the browser wants a tap.
