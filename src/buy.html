@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Bridge Con — checkout</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  main.buy{max-width:560px;margin:0 auto;padding:24px 16px 40px}
+  .buy h1{font-size:24px;margin:0 0 4px}
+  .buy .price{color:var(--accent);font-weight:700;font-size:20px;margin:0 0 18px}
+  .buy .note{color:var(--muted);font-size:14px;margin:14px 0 0}
+  .buy .state{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:12px 0}
+  .buy .err{border-color:#d0646455;color:#f0b4b4}
+  #checkout{min-height:120px}
+  .buy .btn{margin-top:14px;border:0;font:inherit;font-weight:700;cursor:pointer}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<!--
+  Checkout for the Bridge Con Android app (builds sold outside Google Play).
+  The app opens this page in an in-app sheet:
+    buy?env=live|sandbox&u=<RevenueCat app user id>&p=<package id>&lang=en|ru|uk
+  RevenueCat's Web SDK shows the Paddle checkout here (this domain is approved in
+  Paddle) and records the purchase against the app's user; the app then reads the
+  entitlement. Success returns to the app via bridgecon://purchased.
+  The keys below are RevenueCat *public* Web keys (meant for pages like this one).
+-->
+<main class="buy">
+  <h1 id="title">Bridge Con</h1>
+  <p class="price" id="price"></p>
+  <div class="state" id="state">…</div>
+  <div id="checkout"></div>
+  <a class="btn" id="back" href="bridgecon://purchased" hidden></a>
+  <p class="note" id="note"></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@revenuecat/purchases-js@1.76.0/dist/Purchases.umd.js"></script>
+<script>
+(function () {
+  var ENV = {
+    live:    { key: "pdl_pCEYwFKsNMzMTVkatKIqRZuzgmQM", offering: "web_live" },
+    sandbox: { key: "pdl_MoEkecVyTwEDGcgZRleZWYnwEPYn", offering: "default" }
+  };
+  var T = {
+    en: { loading: "Loading checkout…", missing: "This link is missing the purchase details. Open it from the Bridge Con app.",
+          notFound: "This product isn't available right now.", failed: "The checkout couldn't load. Check the connection and try again.",
+          done: "Purchase complete. Returning to Bridge Con…", back: "Back to Bridge Con", cancelled: "Checkout cancelled.",
+          note: "Payment is taken by Paddle.com, our reseller. One-time purchase, no subscription." },
+    ru: { loading: "Загрузка оплаты…", missing: "В ссылке нет данных покупки. Откройте её из приложения Bridge Con.",
+          notFound: "Этот продукт сейчас недоступен.", failed: "Не удалось загрузить оплату. Проверьте соединение и попробуйте снова.",
+          done: "Покупка завершена. Возвращаемся в Bridge Con…", back: "Вернуться в Bridge Con", cancelled: "Оплата отменена.",
+          note: "Оплату принимает Paddle.com, наш реселлер. Разовая покупка, без подписки." },
+    uk: { loading: "Завантаження оплати…", missing: "У посиланні немає даних покупки. Відкрийте його з програми Bridge Con.",
+          notFound: "Цей продукт зараз недоступний.", failed: "Не вдалося завантажити оплату. Перевірте з'єднання й спробуйте знову.",
+          done: "Покупку завершено. Повертаємося в Bridge Con…", back: "Повернутися в Bridge Con", cancelled: "Оплату скасовано.",
+          note: "Оплату приймає Paddle.com, наш реселер. Разова покупка, без підписки." }
+  };
+  var q = new URLSearchParams(location.search);
+  var lang = T[q.get("lang")] ? q.get("lang") : "en";
+  var t = T[lang];
+  document.documentElement.lang = lang;
+  var $ = function (id) { return document.getElementById(id); };
+  var say = function (text, err) { var s = $("state"); s.hidden = false; s.textContent = text; s.className = "state" + (err ? " err" : ""); };
+  $("note").textContent = t.note;
+  $("back").textContent = t.back;
+
+  var env = ENV[q.get("env")] || ENV.live;
+  var user = q.get("u"), pkgId = q.get("p");
+  if (!user || !pkgId || !window.Purchases) { say(window.Purchases ? t.missing : t.failed, true); $("back").hidden = false; return; }
+  say(t.loading);
+
+  var SDK = window.Purchases.Purchases;
+  var rc = SDK.configure({ apiKey: env.key, appUserId: user });
+
+  rc.getOfferings().then(function (offs) {
+    var offering = (offs.all && offs.all[env.offering]) || offs.current;
+    var pkgs = (offering && offering.availablePackages) || [];
+    var pkg = pkgs.filter(function (p) {
+      return p.identifier === pkgId || (p.webBillingProduct && p.webBillingProduct.identifier === pkgId);
+    })[0];
+    if (!pkg) { say(t.notFound, true); $("back").hidden = false; return; }
+    var prod = pkg.webBillingProduct || {};
+    var price = prod.currentPrice || prod.price;
+    $("title").textContent = prod.title || prod.displayName || "Bridge Con";
+    if (price && price.formattedPrice) $("price").textContent = price.formattedPrice;
+    $("state").hidden = true;
+    return rc.purchase({ rcPackage: pkg, htmlTarget: $("checkout"), selectedLocale: lang, skipSuccessPage: true })
+      .then(function () {
+        $("checkout").innerHTML = "";
+        say(t.done);
+        $("back").hidden = false;
+        // Closes the sheet and brings the app back; the button is there if the browser wants a tap.
+        setTimeout(function () { location.href = "bridgecon://purchased"; }, 600);
+      });
+  }).catch(function (e) {
+    var cancelled = e && window.Purchases.ErrorCode && e.errorCode === window.Purchases.ErrorCode.UserCancelledError;
+    say(cancelled ? t.cancelled : t.failed + (e && e.message ? " (" + e.message + ")" : ""), !cancelled);
+    $("back").hidden = false;
+  });
+})();
+</script>
+</body>
+</html>
