@@ -12,6 +12,8 @@ APP_STORE_URL = ""                       # the App Store link, once the app is l
 # Where the site sits on its host: "/" on its own domain, "/bridgecon-site/" on GitHub Pages.
 BASE = os.environ.get("SITE_BASE", "/")
 UPDATED = {"en": "2 December 2026", "uk": "2 грудня 2026", "ru": "2 декабря 2026"}
+# The privacy policy has its own date: it changed when the app began counting installs from our ads.
+PRIVACY_UPDATED = {"en": "20 December 2026", "uk": "20 грудня 2026", "ru": "20 декабря 2026"}
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "public")
@@ -40,11 +42,12 @@ T = {
     disclaimer="Bridge Con helps the watch. It does not replace the ship's SMS, official charts, tide tables and publications, or the Master's orders.",
     privacy_title="Privacy policy",
     privacy=[
-        ("In short", "Bridge Con does not collect, sell or share any data about you. There is no account, no analytics, no advertising and no tracking. What you enter is kept on your iPhone and, if iCloud is on, in your own private iCloud — which we cannot access."),
+        ("In short", "Bridge Con does not collect, sell or share any data about you. There is no account, no analytics, no ads in the app and no tracking. What you enter is kept on your iPhone and, if iCloud is on, in your own private iCloud — which we cannot access."),
         ("Where your data is kept", "Your ship's details, tide ports, checklist records, rest hours, compass book, ETA, journal notes and voice recordings are kept on your device. If you're signed in to iCloud with iCloud Drive on for Bridge Con, they are also stored in the app's container in your private iCloud database, so they appear on your other devices. That copy is held by Apple under your Apple Account; only you can read it — we never see it. Turn it off in Settings › [your name] › iCloud. Deleting the app removes the copy on this device; delete the iCloud copy in Settings › [your name] › iCloud › Manage Storage."),
         ("Permissions", "Notifications — only if you turn on tide alerts, reminders or rest-hour warnings; they are scheduled on the phone. Microphone and speech recognition — only when you record a voice note. Most languages are turned into text on the phone. Languages that Apple can't yet transcribe offline, such as Ukrainian, are sent to Apple's speech service when you're online; that is handled by Apple under Apple's privacy policy, and we never receive the audio or the text."),
         ("Purchases", "Purchases and the free trial go through Apple's App Store. Apple handles payment; we receive no card or personal details. The app checks your purchases on the device."),
         ("Ratings", "The app may ask for an App Store rating with Apple's own rating window. Whether you rate is up to you, and the app doesn't learn your answer."),
+        ("Our ads", "We advertise Bridge Con on Facebook and Instagram. If you install the app from one of those ads, Apple's SKAdNetwork may later tell Meta, anonymously and days later, that the ad led to an install. That report comes from Apple, not from the app: it doesn't identify you or your device, and nothing you enter in Bridge Con is part of it. It needs no tracking permission, and the app itself sends nothing to Meta."),
         ("Children", "Bridge Con is a tool for professional seafarers and is not directed at children. It collects no data from anyone."),
         ("Changes and contact", "If this policy changes, the new version will be published on this page with its date. Questions: "),
     ],
@@ -77,11 +80,12 @@ T = {
     disclaimer="Bridge Con допомагає вахті, але не замінює СУБ судна, офіційні карти, таблиці припливів і посібники чи розпорядження капітана.",
     privacy_title="Політика конфіденційності",
     privacy=[
-        ("Коротко", "Bridge Con не збирає, не продає й не передає жодних даних про вас. Немає акаунта, аналітики, реклами й стеження. Те, що ви вводите, зберігається на вашому iPhone і, якщо ввімкнено iCloud, у вашому приватному iCloud, до якого ми не маємо доступу."),
+        ("Коротко", "Bridge Con не збирає, не продає й не передає жодних даних про вас. Немає акаунта, аналітики, реклами в програмі й стеження. Те, що ви вводите, зберігається на вашому iPhone і, якщо ввімкнено iCloud, у вашому приватному iCloud, до якого ми не маємо доступу."),
         ("Де зберігаються дані", "Дані судна, порти припливів, записи чеклістів, години відпочинку, журнал поправок, ETA, нотатки й голосові записи зберігаються на пристрої. Якщо ви ввійшли в iCloud і для Bridge Con увімкнено iCloud, вони також зберігаються в контейнері програми у вашій приватній базі iCloud і з'являються на інших ваших пристроях. Цю копію зберігає Apple у вашому Apple Account; прочитати її можете лише ви — ми її ніколи не бачимо. Вимкнути: Параметри › [ваше ім'я] › iCloud. Видалення програми видаляє копію на пристрої; копію в iCloud видаліть у Параметри › [ваше ім'я] › iCloud › Керувати сховищем."),
         ("Дозволи", "Сповіщення — лише якщо ви ввімкнете нагадування про припливи, нагадування чи попередження про відпочинок; їх планує сам телефон. Мікрофон і розпізнавання мовлення — лише коли ви записуєте голосову нотатку. Більшість мов розпізнається на телефоні. Мови, які Apple ще не розпізнає офлайн, як-от українська, надсилаються до служби розпізнавання Apple, коли є зв'язок; це обробляє Apple за своєю політикою конфіденційності, і ми ніколи не отримуємо ні звук, ні текст."),
         ("Покупки", "Покупки й пробний період проходять через App Store. Оплату обробляє Apple; ми не отримуємо даних картки чи особистих даних. Програма перевіряє покупки на пристрої."),
         ("Оцінки", "Програма може запропонувати оцінити її у власному вікні оцінки Apple. Оцінювати чи ні — вирішуєте ви, і програма не дізнається вашої відповіді."),
+        ("Наша реклама", "Ми рекламуємо Bridge Con у Facebook та Instagram. Якщо ви встановите програму з такого оголошення, SKAdNetwork від Apple може згодом, анонімно й через кілька днів, повідомити Meta, що оголошення привело до встановлення. Це повідомлення надсилає Apple, а не програма: воно не ідентифікує ні вас, ні ваш пристрій, і в ньому немає нічого з того, що ви вводите в Bridge Con. Дозвіл на відстеження для цього не потрібен, а сама програма нічого не надсилає Meta."),
         ("Діти", "Bridge Con — інструмент для професійних моряків і не призначений для дітей. Програма не збирає даних ні про кого."),
         ("Зміни та контакти", "Якщо політика зміниться, нову версію з датою буде опубліковано на цій сторінці. Питання: "),
     ],
@@ -114,11 +118,12 @@ T = {
     disclaimer="Bridge Con помогает вахте, но не заменяет СУБ судна, официальные карты, таблицы приливов и пособия или распоряжения капитана.",
     privacy_title="Политика конфиденциальности",
     privacy=[
-        ("Коротко", "Bridge Con не собирает, не продаёт и не передаёт никаких данных о вас. Нет аккаунта, аналитики, рекламы и слежки. То, что вы вводите, хранится на вашем iPhone и, если включён iCloud, в вашем личном iCloud, к которому у нас нет доступа."),
+        ("Коротко", "Bridge Con не собирает, не продаёт и не передаёт никаких данных о вас. Нет аккаунта, аналитики, рекламы в приложении и слежки. То, что вы вводите, хранится на вашем iPhone и, если включён iCloud, в вашем личном iCloud, к которому у нас нет доступа."),
         ("Где хранятся данные", "Данные судна, порты приливов, записи чек-листов, часы отдыха, журнал поправок, ETA, заметки и голосовые записи хранятся на устройстве. Если вы вошли в iCloud и для Bridge Con включён iCloud, они также хранятся в контейнере приложения в вашей личной базе iCloud и появляются на других ваших устройствах. Эту копию хранит Apple в вашем Apple Account; прочитать её можете только вы — мы её никогда не видим. Выключить: Настройки › [ваше имя] › iCloud. Удаление приложения удаляет копию на устройстве; копию в iCloud удалите в Настройки › [ваше имя] › iCloud › Управление хранилищем."),
         ("Разрешения", "Уведомления — только если вы включите напоминания о приливах, напоминания или предупреждения об отдыхе; их планирует сам телефон. Микрофон и распознавание речи — только когда вы записываете голосовую заметку. Большинство языков распознаётся на телефоне. Языки, которые Apple пока не распознаёт офлайн, например украинский, отправляются в службу распознавания Apple при наличии связи; это обрабатывает Apple по своей политике конфиденциальности, и мы никогда не получаем ни звук, ни текст."),
         ("Покупки", "Покупки и пробный период проходят через App Store. Оплату обрабатывает Apple; мы не получаем данных карты или личных данных. Приложение проверяет покупки на устройстве."),
         ("Оценки", "Приложение может предложить оценить его в собственном окне оценки Apple. Оценивать или нет — решаете вы, и приложение не узнаёт вашего ответа."),
+        ("Наша реклама", "Мы рекламируем Bridge Con в Facebook и Instagram. Если вы установите приложение из такого объявления, SKAdNetwork от Apple может позже, анонимно и через несколько дней, сообщить Meta, что объявление привело к установке. Это сообщение отправляет Apple, а не приложение: оно не идентифицирует ни вас, ни ваше устройство, и в нём нет ничего из того, что вы вводите в Bridge Con. Разрешение на отслеживание для этого не нужно, а само приложение ничего не отправляет в Meta."),
         ("Дети", "Bridge Con — инструмент для профессиональных моряков и не предназначен для детей. Приложение не собирает данных ни о ком."),
         ("Изменения и контакты", "Если политика изменится, новая версия с датой будет опубликована на этой странице. Вопросы: "),
     ],
@@ -219,7 +224,7 @@ def privacy(lang):
         tail = f'<a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a>' if i == len(items) - 1 else ""
         secs += f"<h3>{html.escape(h)}</h3><p>{html.escape(p)}{tail}</p>"
     body = f"""<main><div class="wrap"><section class="text">
-<h2>{t["privacy_title"]}</h2><p class="note">{t["updated"]}: {UPDATED[lang]}</p>{secs}
+<h2>{t["privacy_title"]}</h2><p class="note">{t["updated"]}: {PRIVACY_UPDATED[lang]}</p>{secs}
 </section></div></main>"""
     return page(lang, "privacy", f"{t['privacy_title']} — Bridge Con", body, t["privacy"][0][1])
 
